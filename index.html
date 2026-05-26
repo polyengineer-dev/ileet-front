@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Exam Runner</title>
+  <meta
+    name="description"
+    content="A simple browser-based coding runner for practicing and checking code problems."
+  />
+
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: #0f172a;
+      --panel-soft: #111827;
+      --border: #1e293b;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, var(--accent), transparent),
+        #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.3);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .button.primary {
+      border-color: rgba(56, 189, 248, 0.6);
+      background: var(--accent);
+      color: #00111f;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    .hero {
+      padding: 72px 0 48px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 42px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 6vw, 68px);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+    }
+
+    .hero p {
+      max-width: 600px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 14px;
+    }
+
+    .mockup {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #020617;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .mockup-top {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #334155;
+    }
+
+    .problem-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      background: #020617;
+    }
+
+    .tab {
+      white-space: nowrap;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .tab.active {
+      color: var(--text);
+      border-color: rgba(56, 189, 248, 0.5);
+      background: var(--accent-soft);
+    }
+
+    .editor-preview {
+      display: grid;
+      grid-template-rows: 300px 120px;
+    }
+
+    .code {
+      padding: 18px;
+      overflow: auto;
+      font-family:
+        "JetBrains Mono",
+        "Fira Code",
+        Consolas,
+        monospace;
+      font-size: 14px;
+      color: #bfdbfe;
+      background: #020617;
+      white-space: pre;
+    }
+
+    .terminal {
+      border-top: 1px solid var(--border);
+      background: #030712;
+      padding: 14px 18px;
+      font-family:
+        "JetBrains Mono",
+        Consolas,
+        monospace;
+      font-size: 13px;
+      color: #86efac;
+    }
+
+    .section {
+      padding: 54px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 30px;
+      letter-spacing: -0.04em;
+    }
+
+    .section-intro {
+      margin: 0 0 28px;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .step-number {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .auth-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 34%),
+        var(--panel);
+      padding: 28px;
+    }
+
+    .auth-flow {
+      display: grid;
+      gap: 10px;
+    }
+
+    .flow-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.58);
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .cta {
+      text-align: center;
+      padding: 72px 0;
+    }
+
+    .cta h2 {
+      font-size: clamp(30px, 4vw, 48px);
+      margin: 0;
+      letter-spacing: -0.05em;
+    }
+
+    .cta p {
+      margin: 14px auto 26px;
+      max-width: 620px;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid,
+      .auth-box {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-grid,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding-top: 48px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header>
+      <div class="container nav">
+        <a href="#" class="brand" aria-label="Code Exam Runner home">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>Code Exam Runner</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#login">Login</a>
+        </nav>
+
+        <a class="button primary" href="/login">Try Editor</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="eyebrow">Browser-based code practice</div>
+
+            <h1>Practice coding problems in a simple editor.</h1>
+
+            <p>
+              A lightweight coding runner for solving one function at a time.
+              Write code, run test cases, and see results without setting up a local environment.
+            </p>
+
+            <div class="hero-actions">
+              <a class="button primary" href="/login">Try the Editor</a>
+              <a class="button" href="#how-it-works">See how it works</a>
+            </div>
+
+            <div class="small-note">
+              Sign in with a one-time password. No account password required.
+            </div>
+          </div>
+
+          <div class="mockup" aria-label="Editor preview">
+            <div class="mockup-top">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+
+            <div class="problem-tabs">
+              <span class="tab active">Sum Two Numbers</span>
+              <span class="tab">Reverse String</span>
+              <span class="tab">Two Sum</span>
+              <span class="tab">Palindrome</span>
+            </div>
+
+            <div class="editor-preview">
+              <pre class="code">function solution(a, b) {
+  return a + b;
+}
+
+// Run tests
+// input: [1, 2]
+// expected: 3</pre>
+
+              <div class="terminal">
+                <div>Debug terminal ready.</div>
+                <div>✓ Test 1 passed</div>
+                <div>✓ Test 2 passed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <h2>What it does</h2>
+          <p class="section-intro">
+            The tool stays focused on small coding exercises, not full project testing.
+          </p>
+
+          <div class="feature-grid">
+            <div class="card">
+              <h3>Single function problems</h3>
+              <p>
+                Each problem asks for one function. The runner calls that function against predefined test cases.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3>In-browser execution</h3>
+              <p>
+                Code runs in a Web Worker, keeping the editor responsive while tests execute.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3>Visible results</h3>
+              <p>
+                Show passed tests, failed tests, expected output, actual output, and runtime errors.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3>Hidden test cases</h3>
+              <p>
+                Support simple exam-style checking where some test cases are not shown to the user.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3>Debug terminal</h3>
+              <p>
+                Keep a terminal-style panel open at the bottom for results, logs, and errors.
+              </p>
+            </div>
+
+            <div class="card">
+              <h3>Lightweight setup</h3>
+              <p>
+                No Docker, no local compiler setup, no full IDE installation needed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how-it-works">
+        <div class="container">
+          <h2>How it works</h2>
+          <p class="section-intro">
+            The flow is intentionally simple.
+          </p>
+
+          <div class="steps">
+            <div class="card">
+              <div class="step-number">1</div>
+              <h3>Choose a problem</h3>
+              <p>Select a coding problem from the problem strip.</p>
+            </div>
+
+            <div class="card">
+              <div class="step-number">2</div>
+              <h3>Write a function</h3>
+              <p>Edit the starter code inside the browser editor.</p>
+            </div>
+
+            <div class="card">
+              <div class="step-number">3</div>
+              <h3>Run tests</h3>
+              <p>The worker executes the function against test cases.</p>
+            </div>
+
+            <div class="card">
+              <div class="step-number">4</div>
+              <h3>Check results</h3>
+              <p>Review pass/fail output in the debug terminal.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="login">
+        <div class="container">
+          <div class="auth-box">
+            <div>
+              <h2>Passwordless access</h2>
+              <p class="section-intro">
+                Users can sign in through Clerk using a one-time password flow.
+                This keeps registration simple and avoids stored passwords.
+              </p>
+
+              <a class="button primary" href="/login">Open Login</a>
+            </div>
+
+            <div class="auth-flow">
+              <div class="flow-item">1. Enter email address</div>
+              <div class="flow-item">2. Receive one-time code</div>
+              <div class="flow-item">3. Verify code</div>
+              <div class="flow-item">4. Open the editor</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="container">
+          <h2>Open the editor and try a problem.</h2>
+          <p>
+            Sign in, choose a problem, write a function, and run the test cases.
+          </p>
+
+          <a class="button primary" href="/login">Try the Editor</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        Code Exam Runner. Simple browser-based coding practice.
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
